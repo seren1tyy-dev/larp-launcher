@@ -186,3 +186,34 @@ pub fn run() {
         .run(tauri::generate_context!())
         .expect("error while running LARP Launcher");
 }
+
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn accepts_only_officially_allowlisted_flags_with_expected_types() {
+        let entries = vec![
+            FlagEntry { name: "DFFlagDisableDPIScale".into(), value: serde_json::json!(true), enabled: Some(true) },
+            FlagEntry { name: "DFIntTextureQualityOverride".into(), value: serde_json::json!(2), enabled: Some(true) },
+            FlagEntry { name: "DFIntTaskSchedulerTargetFps".into(), value: serde_json::json!(240), enabled: Some(true) },
+            FlagEntry { name: "DFFlagDisableDPIScale".into(), value: serde_json::json!("true"), enabled: Some(true) },
+        ];
+        let (_, report) = validate_entries(entries).expect("validation should run");
+        assert_eq!(report.accepted, vec!["DFFlagDisableDPIScale", "DFIntTextureQualityOverride"]);
+        assert_eq!(report.rejected, vec!["DFIntTaskSchedulerTargetFps", "DFFlagDisableDPIScale"]);
+    }
+
+    #[test]
+    fn disabled_entries_are_not_written() {
+        let entries = vec![FlagEntry {
+            name: "DFFlagDisableDPIScale".into(),
+            value: serde_json::json!(true),
+            enabled: Some(false),
+        }];
+        let (settings, report) = validate_entries(entries).expect("validation should run");
+        assert!(settings.is_empty());
+        assert_eq!(report.count, 0);
+    }
+}
