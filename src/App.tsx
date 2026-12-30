@@ -54,6 +54,8 @@ function App() {
   const [statsError, setStatsError] = useState("Open the desktop app to enable live system telemetry.");
   const [theme, setTheme] = useState(() => localStorage.getItem(THEME_KEY) || "violet");
   const [toast, setToast] = useState("");
+  const [nativeBusy, setNativeBusy] = useState(false);
+  const [nativeStatus, setNativeStatus] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
   const activeProfile = profiles.find((p) => p.id === activeProfileId) || profiles[0];
   const visibleFlags = useMemo(() => (activeProfile?.flags || []).filter((f) => f.name.toLowerCase().includes(flagSearch.toLowerCase())), [activeProfile, flagSearch]);
@@ -130,6 +132,34 @@ function App() {
     } catch { notify("Import failed: invalid profile JSON."); }
     if (fileInput.current) fileInput.current.value = "";
   };
+  const applyAllowedFlags = async () => {
+    if (!activeProfile) return;
+    setNativeBusy(true);
+    try {
+      const report = await invoke<{ count: number; accepted: string[]; rejected: string[] }>("apply_fflags", { entries: activeProfile.flags });
+      setNativeStatus(`${report.count} official allowlisted flag(s) applied. Restart Roblox to load them.`);
+      notify(`${report.count} authorized flag(s) applied.`);
+    } catch (error) { setNativeStatus(String(error)); }
+    finally { setNativeBusy(false); }
+  };
+  const restoreAllowedFlags = async () => {
+    setNativeBusy(true);
+    try { const message = await invoke<string>("restore_fflags"); setNativeStatus(message); notify("Original Roblox settings restored."); }
+    catch (error) { setNativeStatus(String(error)); }
+    finally { setNativeBusy(false); }
+  };
+  const setPowerMode = async (mode: string) => {
+    setNativeBusy(true);
+    try { const message = await invoke<string>("set_windows_power_mode", { mode }); setNativeStatus(message); notify("Windows power profile updated."); }
+    catch (error) { setNativeStatus(String(error)); }
+    finally { setNativeBusy(false); }
+  };
+  const restorePowerMode = async () => {
+    setNativeBusy(true);
+    try { const message = await invoke<string>("restore_windows_power_mode"); setNativeStatus(message); notify("Previous Windows power plan restored."); }
+    catch (error) { setNativeStatus(String(error)); }
+    finally { setNativeBusy(false); }
+  };
   const launchRoblox = async () => {
     setLaunching(true);
     try { await invoke("launch_roblox"); setRobloxStatus("Roblox launch request sent."); }
@@ -171,7 +201,7 @@ function App() {
 
           {page === "FFlags" && <section className="page-intro"><span className="eyebrow">LOCAL PROFILE WORKSPACE</span><h1>FFlags <em>Manager</em></h1><p>Create, validate, organise and export local configuration profiles.</p>
             <div className="notice"><ShieldCheck size={18} /><div><b>Compatibility and safety</b><span>Roblox controls which client flags are accepted. LARP stores and validates your JSON locally; it does not force unsupported flags into the client or bypass Roblox restrictions.</span></div></div>
-            <div className="fflag-toolbar"><label className="field-label">ACTIVE PROFILE<select value={activeProfile?.id || ""} onChange={(e) => setActiveProfileId(e.target.value)}><option value="" disabled>No profile selected</option>{profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button className="secondary-button" onClick={addProfile}><Plus size={14} /> New profile</button><button className="secondary-button" disabled={!activeProfile} onClick={exportProfile}><Download size={14} /> Export JSON</button><button className="secondary-button" onClick={() => fileInput.current?.click()}><Upload size={14} /> Import</button><input ref={fileInput} hidden type="file" accept=".json,application/json" onChange={(e) => void importProfile(e.target.files?.[0])} /></div>
+            <div className="fflag-toolbar"><label className="field-label">ACTIVE PROFILE<select value={activeProfile?.id || ""} onChange={(e) => setActiveProfileId(e.target.value)}><option value="" disabled>No profile selected</option>{profiles.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label><button className="secondary-button" onClick={addProfile}><Plus size={14} /> New profile</button><button className="secondary-button" disabled={!activeProfile} onClick={exportProfile}><Download size={14} /> Export JSON</button><button className="secondary-button" onClick={() => fileInput.current?.click()}><Upload size={14} /> Import</button><button className="primary-button" disabled={!activeProfile || nativeBusy} onClick={applyAllowedFlags}><Check size={14} /> Apply allowed flags</button><button className="secondary-button" disabled={nativeBusy} onClick={restoreAllowedFlags}><RefreshCw size={14} /> Restore backup</button><input ref={fileInput} hidden type="file" accept=".json,application/json" onChange={(e) => void importProfile(e.target.files?.[0])} /></div>{nativeStatus && <div className="notice"><ShieldCheck size={18} /><div><b>Native engine</b><span>{nativeStatus}</span></div></div>}
             {!activeProfile ? <div className="empty-state"><SlidersHorizontal size={26} /><b>No FFlags profile yet</b><span>Create a profile to start organising your local settings.</span><button className="primary-button" onClick={addProfile}><Plus size={15} /> Create first profile</button></div> : <>
               <div className="profile-header"><div><b>{activeProfile.name}</b><small>{activeProfile.flags.length} entries · saved locally</small></div><button className="icon-button danger-icon" title="Delete profile" onClick={removeProfile}><Trash2 size={16} /></button></div>
               <div className="flag-editor"><div className="editor-title"><b><Plus size={15} /> Add configuration entry</b><span>Keys are syntax-checked, not verified as supported by Roblox.</span></div><div className="flag-form"><label className="field-label">FLAG KEY<input value={flagName} onChange={(e) => setFlagName(e.target.value)} placeholder="e.g. DFIntExampleSetting" /></label><label className="field-label">TYPE<select value={flagType} onChange={(e) => { setFlagType(e.target.value as "boolean" | "number" | "string"); setFlagValue(e.target.value === "boolean" ? "true" : ""); }}><option value="boolean">Boolean</option><option value="number">Number</option><option value="string">String</option></select></label><label className="field-label">VALUE{flagType === "boolean" ? <select value={flagValue} onChange={(e) => setFlagValue(e.target.value)}><option value="true">true</option><option value="false">false</option></select> : <input value={flagValue} onChange={(e) => setFlagValue(e.target.value)} placeholder="Value" />}</label><label className="field-label">NOTE (OPTIONAL)<input value={flagNote} onChange={(e) => setFlagNote(e.target.value)} placeholder="What is this entry for?" /></label><button className="primary-button add-flag" onClick={addFlag}><Plus size={15} /> Add entry</button></div></div>
@@ -184,7 +214,7 @@ function App() {
           {page === "Performance" && <section className="page-intro"><span className="eyebrow">SYSTEM INSIGHTS</span><h1>Performance <em>Center</em></h1><p>Live system telemetry and safe preset management. Actual in-game FPS needs a supported game-side measurement source.</p>
             <div className="metric-grid"><div className="metric"><Cpu /><b>CPU LOAD</b><strong>{stats ? stats.cpuUsage.toFixed(1) + "%" : "—"}</strong><small>{stats ? stats.cpuCount + " logical processors" : statsError}</small></div><div className="metric"><MemoryStick /><b>RAM USED</b><strong>{stats ? formatBytes(stats.memoryUsed) : "—"}</strong><small>{stats ? formatBytes(stats.memoryTotal) + " total" : "Desktop telemetry pending"}</small></div><div className="metric"><Monitor /><b>GPU</b><strong>—</strong><small>GPU telemetry adapter not configured</small></div><div className="metric"><Activity /><b>GAME FPS</b><strong>—</strong><small>Roblox does not expose a supported FPS API here</small></div></div>
             <div className="panel-card performance-presets"><div className="card-heading"><div><span className="eyebrow">QUICK PROFILES</span><h3>Performance presets</h3></div><Zap size={18} /></div><div className="preset-list">{presets.map((item) => <button key={item.name} onClick={() => selectPreset(item.name)} className={preset === item.name ? "preset selected" : "preset"}><span className="preset-radio" /><span className="preset-copy"><b>{item.name}</b><small>{item.detail}</small></span><span className="preset-tag">{item.tag}</span></button>)}</div><p className="footnote">These presets currently save a profile choice only. No claims of guaranteed FPS gains.</p></div>
-            <div className="notice"><ShieldCheck size={18} /><div><b>Safe by design</b><span>LARP will not disable Defender, kill critical processes, change undocumented registry keys or promise impossible FPS gains. Future optimisation actions will be individually explained and reversible.</span></div></div>
+            <div className="panel-card performance-presets"><div className="card-heading"><div><span className="eyebrow">WINDOWS POWER</span><h3>Reversible power profile</h3></div><Zap size={18} /></div><p className="footnote">Switch between Windows Balanced and High performance. LARP saves your previous plan before changing it.</p><div className="welcome-actions"><button className="secondary-button" disabled={nativeBusy} onClick={() => setPowerMode("balanced")}>Windows Balanced</button><button className="primary-button" disabled={nativeBusy} onClick={() => setPowerMode("performance")}>High performance</button><button className="secondary-button" disabled={nativeBusy} onClick={restorePowerMode}><RefreshCw size={14} /> Restore previous</button></div>{nativeStatus && <p className="footnote">{nativeStatus}</p>}</div><div className="notice"><ShieldCheck size={18} /><div><b>Safe by design</b><span>LARP will not disable Defender, kill critical processes, change undocumented registry keys or promise impossible FPS gains. Future optimisation actions will be individually explained and reversible.</span></div></div>
           </section>}
 
           {page === "Settings" && <section className="page-intro"><span className="eyebrow">PREFERENCES</span><h1>App <em>Settings</em></h1><p>Personalise LARP and manage local data.</p>
