@@ -3,7 +3,7 @@ import { invoke } from "@tauri-apps/api/core";
 import {
   Activity, Gamepad2, Gauge, SlidersHorizontal, Settings, ShieldCheck,
   Zap, ChevronRight, CircleHelp, Cpu, MemoryStick, Monitor, Search,
-  Plus, Trash2, Download, Upload, RotateCcw, Play, Save, Copy, Check,
+  Plus, Trash2, Download, Upload, Play, Check,
   AlertTriangle, HardDrive, RefreshCw
 } from "lucide-react";
 
