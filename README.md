@@ -1,33 +1,41 @@
 # LARP Launcher
 
-A modern Windows launcher for Roblox, built with **Rust + Tauri + React + TypeScript**.
+A crypto-inspired, local-first Roblox desktop launcher built with **Rust + Tauri + React + TypeScript**.
 
-LARP uses a dark, premium visual identity inspired by crypto ecosystems (Bitcoin, Solana, Ethereum) while remaining a Roblox launcher — not a wallet or trading app.
+## Current features (v0.2.0)
 
-## Planned modules
+- Premium dark dashboard with Bitcoin, Solana, Ethereum and LARP visual accents.
+- Launch request through the official `roblox://` protocol handler.
+- Native CPU and RAM telemetry in the desktop build.
+- Local FFlags profile manager: add, remove, enable/disable, search, import and export JSON entries.
+- Five selectable performance presets: Competitive, Maximum FPS, Balanced, Potato PC and Custom.
+- Accent themes: Violet, Solana, Bitcoin and Rose.
+- GitHub Actions frontend and Rust checks, plus a Windows installer workflow.
 
-- Roblox launch and installation detection
-- FFlags profiles with validation, backups and restore
-- Performance dashboard (FPS overlay where supported, CPU/RAM/GPU telemetry where available)
-- Safe performance presets: Competitive, Maximum FPS, Balanced, Potato PC and Custom
-- Settings, themes and update channel
-- CI checks and Windows release builds
+## Important compatibility notes
+
+Roblox controls which client flags are accepted. LARP currently organises and exports local JSON profiles; it does **not** inject flags into Roblox or claim that arbitrary flags are supported. FPS telemetry is not currently available from a supported Roblox API, so the FPS tile intentionally remains unavailable. Performance presets currently save a user preference and do not apply undocumented Windows tweaks.
+
+The Roblox launch command opens the official protocol handler. Roblox must already be installed and its protocol handler registered.
 
 ## Development
 
-Prerequisites: Node.js LTS, Rust stable, and the Tauri v2 Windows prerequisites.
+Prerequisites: Node.js 22+, Rust stable, and the Tauri v2 Windows prerequisites.
 
 ```bash
 npm install
-npm run tauri dev
+npm run tauri:dev
 ```
 
-## Safety and compatibility
+Frontend checks:
 
-LARP will only expose Roblox configuration options that are supported and permitted by the current Roblox client. Unsupported or obsolete flags must be clearly marked; the launcher must not promise guaranteed FPS gains or bypass Roblox protections.
+```bash
+npm run typecheck
+npm run build
+```
 
-Performance tools will avoid disabling security features, terminating critical processes, or applying undocumented system tweaks without explicit user consent.
+Windows installer builds can be started from the **Windows Build** workflow in GitHub Actions or by pushing a `v*` tag.
 
-## Status
+## Privacy
 
-Early scaffold. Features are added incrementally and are not considered complete until implemented and tested.
+Profiles and preferences are stored locally in the app's browser storage. LARP does not connect crypto wallets, trade tokens, or send profile contents to a remote service.
