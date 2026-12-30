@@ -112,7 +112,12 @@ fn apply_fflags(app: AppHandle, entries: Vec<FlagEntry>) -> Result<FlagValidatio
         let version = candidates.pop().ok_or("Could not locate an installed Roblox Player version")?;
         let target = version.join("ClientAppSettings.json");
         let backup = app_data_file(&app, "fflags-original-backup.json")?;
-        if !backup.exists() {
+        if backup.exists() {
+            let saved: serde_json::Value = serde_json::from_slice(&fs::read(&backup).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+            if saved["target"].as_str() != Some(target.to_string_lossy().as_ref()) {
+                return Err("A backup for another Roblox version is pending. Restore it before applying again.".into());
+            }
+        } else {
             let original = if target.exists() { Some(fs::read(&target).map_err(|e| e.to_string())?) } else { None };
             let record = serde_json::json!({ "target": target.to_string_lossy(), "existed": original.is_some(), "contents": original.map(|b| b.iter().map(|v| format!("{v:02x}")).collect::<String>()) });
             fs::write(&backup, serde_json::to_vec_pretty(&record).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
