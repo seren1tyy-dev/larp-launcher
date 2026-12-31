@@ -175,7 +175,7 @@ function App() {
   return (
     <main className="shell">
       <aside className="sidebar">
-        <div className="brand"><div className="brand-mark">L</div><div><strong>LARP</strong><span>ROBLOX LAUNCHER</span></div></div>
+        <div className="brand brand-wordmark"><div><strong>LARP</strong><span>ROBLOX LAUNCHER</span></div></div>
         <div className="side-label">WORKSPACE</div>
         <nav>{nav.map(({ label, icon: Icon }) => <button key={label} className={page === label ? "nav-item active" : "nav-item"} onClick={() => setPage(label)}><Icon size={17} /><span>{label}</span>{page === label && <i />}</button>)}</nav>
         <div className="sidebar-bottom"><div className="status-dot" /><span>Desktop workspace</span><span className="version">v0.2.0</span></div>
