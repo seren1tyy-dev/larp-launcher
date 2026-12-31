@@ -185,18 +185,22 @@ function App() {
         <header className="topbar"><div className="breadcrumb">LARP <ChevronRight size={13} /> <span>{page}</span></div><div className="top-actions"><span className="system-status"><i /> LOCAL APP</span><button className="icon-button" title="LARP help" onClick={() => notify("LARP help: configure profiles locally; only supported Roblox settings should be used.")}><CircleHelp size={17} /></button></div></header>
         <div className="content">
           {page === "Overview" && <>
-            <section className="welcome"><div><div className="eyebrow"><span /> DESKTOP EXPERIENCE</div><h1>Less noise.<br /><em>More control.</em></h1><p>A focused Roblox workspace. Nothing extra, nothing in the way.</p><div className="welcome-actions"><button className="primary-button" disabled={launching} onClick={launchRoblox}><Play size={16} /> {launching ? "Launching…" : "Launch Roblox"} <ChevronRight size={16} /></button><span className="muted-note">{robloxStatus}</span></div></div><div className="orbit-art" aria-label="Crypto-inspired visual identity"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="coin coin-btc">₿</div><div className="coin coin-sol">≋</div><div className="orbit-core">L</div></div></section>
-            <div className="section-heading"><div><span className="eyebrow">YOUR SETUP</span><h2>Quick overview</h2></div><span className="subtle">LOCAL · PRIVATE</span></div>
-            <div className="stat-grid">
-              <article className="stat-card"><div className="stat-icon purple"><Activity size={18} /></div><span>FPS MONITOR</span><strong>—</strong><small>Game frame telemetry not exposed</small></article>
-              <article className="stat-card"><div className="stat-icon blue"><Cpu size={18} /></div><span>CPU USAGE</span><strong>{stats ? stats.cpuUsage.toFixed(0) + "%" : "—"}</strong><small>{stats ? stats.cpuCount + " logical processors" : statsError}</small></article>
-              <article className="stat-card"><div className="stat-icon green"><MemoryStick size={18} /></div><span>MEMORY</span><strong>{stats ? Math.round(stats.memoryUsed / stats.memoryTotal * 100) + "%" : "—"}</strong><small>{stats ? formatBytes(stats.memoryUsed) + " / " + formatBytes(stats.memoryTotal) : "Desktop telemetry pending"}</small></article>
-              <article className="stat-card"><div className="stat-icon orange"><Monitor size={18} /></div><span>ROBLOX CLIENT</span><strong className="small-value">Protocol</strong><small>Launch through official Roblox handler</small></article>
+            <section className="welcome welcome-minimal">
+              <div className="welcome-copy">
+                <div className="eyebrow">LARP · ROBLOX WORKSPACE</div>
+                <h1>Ready when<br /><em>you are.</em></h1>
+                <p>One clean place to launch Roblox and manage your setup.</p>
+                <div className="welcome-actions"><button className="primary-button" disabled={launching} onClick={launchRoblox}><Play size={15} /> {launching ? "Launching…" : "Launch Roblox"}</button><span className="muted-note">{robloxStatus}</span></div>
+              </div>
+              <div className="crypto-signatures" aria-label="Bitcoin and Solana"><span className="crypto-signature bitcoin"><b>₿</b><small>BITCOIN</small></span><span className="crypto-signature solana"><b>≋</b><small>SOLANA</small></span></div>
+            </section>
+            <div className="section-heading home-section-heading"><div><span className="eyebrow">SYSTEM</span><h2>At a glance</h2></div></div>
+            <div className="stat-grid home-stat-grid">
+              <article className="stat-card"><span>CPU USAGE</span><strong>{stats ? stats.cpuUsage.toFixed(0) + "%" : "—"}</strong><small>{stats ? stats.cpuCount + " logical processors" : statsError}</small></article>
+              <article className="stat-card"><span>MEMORY</span><strong>{stats ? Math.round(stats.memoryUsed / stats.memoryTotal * 100) + "%" : "—"}</strong><small>{stats ? formatBytes(stats.memoryUsed) + " / " + formatBytes(stats.memoryTotal) : "Desktop telemetry pending"}</small></article>
+              <article className="stat-card"><span>ROBLOX CLIENT</span><strong className="small-value">Protocol</strong><small>Official Roblox launch handler</small></article>
             </div>
-            <div className="lower-grid">
-              <section className="panel-card"><div className="card-heading"><div><span className="eyebrow">PERFORMANCE</span><h3>Choose a preset</h3></div><Zap size={18} /></div><div className="preset-list">{presets.map((item) => <button key={item.name} onClick={() => selectPreset(item.name)} className={preset === item.name ? "preset selected" : "preset"}><span className="preset-radio" /><span className="preset-copy"><b>{item.name}</b><small>{item.detail}</small></span><span className="preset-tag">{item.tag}</span></button>)}</div><p className="footnote">Presets save your preference; they do not apply undocumented Windows tweaks.</p></section>
-              <section className="panel-card crypto-card"><div className="card-heading"><div><span className="eyebrow">VISUAL IDENTITY</span><h3>Built for focus.</h3></div><ShieldCheck size={18} /></div><p>A restrained nod to Bitcoin and Solana. No wallet connection, trading or token features.</p><div className="crypto-row"><span className="crypto-badge btc">₿</span><div><b>Bitcoin</b><small>Orange accent</small></div><span className="crypto-badge sol">≋</span><div><b>Solana</b><small>Gradient accent</small></div></div><div className="crypto-row"><span className="crypto-badge larp">L</span><div><b>LARP</b><small>Our identity</small></div></div></section>
-            </div>
+            <section className="panel-card home-presets"><div className="card-heading"><div><span className="eyebrow">PERFORMANCE</span><h3>Current preset</h3></div></div><div className="home-preset-current"><div><b>{preset}</b><small>{presets.find((item) => item.name === preset)?.detail}</small></div><button className="secondary-button" onClick={() => setPage("Performance")}>Manage presets <ChevronRight size={13} /></button></div><p className="footnote">Your preference is saved locally. No undocumented Windows tweaks are applied.</p></section>
           </>}
 
           {page === "FFlags" && <section className="page-intro"><span className="eyebrow">LOCAL PROFILE WORKSPACE</span><h1>FFlags <em>Manager</em></h1><p>Create, validate, organise and export local configuration profiles.</p>
